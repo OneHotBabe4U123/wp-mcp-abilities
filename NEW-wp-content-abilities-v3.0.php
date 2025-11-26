@@ -15,6 +15,40 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * Register custom MCP ability categories
+ * 
+ * Must be registered in the wp_abilities_api_categories_init hook
+ */
+add_action('wp_abilities_api_categories_init', function() {
+    // Register all required categories
+    // Note: WordPress core has already registered 'site' and 'user' categories, we only register non-existent ones
+    $categories = [
+        'content' => ['label' => 'Content Management', 'description' => 'Content and post management abilities'],
+        'taxonomy' => ['label' => 'Taxonomy', 'description' => 'Category and tag management abilities'],
+        'media' => ['label' => 'Media Library', 'description' => 'Media upload and management abilities'],
+        'comments' => ['label' => 'Comments', 'description' => 'Comment management abilities'],
+        // 'site' is already registered by WordPress core, skip
+        // 'user' is already registered by WordPress core, we use 'user' instead of 'users'
+        'menus' => ['label' => 'Menus', 'description' => 'Menu management abilities'],
+        'theme' => ['label' => 'Theme', 'description' => 'Theme management abilities'],
+        'options' => ['label' => 'Options', 'description' => 'WordPress options management abilities'],
+    ];
+    
+    foreach ($categories as $slug => $args) {
+        if (function_exists('wp_register_ability_category')) {
+            // Check if category already exists to avoid duplicate registration
+            if (function_exists('wp_get_ability_category')) {
+                $existing = wp_get_ability_category($slug);
+                if ($existing) {
+                    continue; // Category already exists, skip
+                }
+            }
+            wp_register_ability_category($slug, $args);
+        }
+    }
+});
+
+/**
  * Register comprehensive content management abilities
  * Version 3.0 - 48 total abilities
  */
@@ -28,6 +62,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/list-posts', [
         'label' => 'List Posts',
         'description' => 'Retrieve all posts with filtering options',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -96,6 +131,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/list-pages', [
         'label' => 'List Pages',
         'description' => 'Retrieve all pages',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -149,6 +185,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/create-post', [
         'label' => 'Create Post',
         'description' => 'Create a new blog post',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -231,6 +268,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/create-page', [
         'label' => 'Create Page',
         'description' => 'Create a new page',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -296,6 +334,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/update-post', [
         'label' => 'Update Post',
         'description' => 'Update an existing post',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -365,6 +404,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/delete-post', [
         'label' => 'Delete Post',
         'description' => 'Delete a post or page',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -407,6 +447,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/get-post', [
         'label' => 'Get Post Details',
         'description' => 'Get complete details of a specific post including metadata, categories, and tags',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -463,6 +504,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/search', [
         'label' => 'Search Content',
         'description' => 'Search posts and pages by keyword',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -527,6 +569,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/list-post-types', [
         'label' => 'List Post Types',
         'description' => 'Get all registered post types',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -567,6 +610,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/bulk-publish-drafts', [
         'label' => 'Bulk Publish Drafts',
         'description' => 'Publish multiple draft posts at once',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -615,6 +659,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/get-revisions', [
         'label' => 'Get Post Revisions',
         'description' => 'Get revision history for a post',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -660,6 +705,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('content/restore-revision', [
         'label' => 'Restore Post Revision',
         'description' => 'Restore a post to a previous revision',
+        'category' => 'content',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -702,6 +748,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/list-categories', [
         'label' => 'List Categories',
         'description' => 'Get all categories with post counts',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -740,6 +787,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/list-tags', [
         'label' => 'List Tags',
         'description' => 'Get all tags with post counts',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -776,6 +824,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/create-category', [
         'label' => 'Create Category',
         'description' => 'Create a new category',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -835,6 +884,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/update-category', [
         'label' => 'Update Category',
         'description' => 'Update an existing category',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -896,6 +946,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/delete-category', [
         'label' => 'Delete Category',
         'description' => 'Delete a category',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -933,6 +984,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/create-tag', [
         'label' => 'Create Tag',
         'description' => 'Create a new tag',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -987,6 +1039,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/update-tag', [
         'label' => 'Update Tag',
         'description' => 'Update an existing tag',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1048,6 +1101,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/delete-tag', [
         'label' => 'Delete Tag',
         'description' => 'Delete a tag',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1085,6 +1139,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/add-category-to-post', [
         'label' => 'Add Category to Post',
         'description' => 'Assign a category to a post',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1130,6 +1185,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('taxonomy/add-tags-to-post', [
         'label' => 'Add Tags to Post',
         'description' => 'Add one or more tags to a post',
+        'category' => 'taxonomy',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1181,6 +1237,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('media/upload', [
         'label' => 'Upload Media',
         'description' => 'Upload an image or file from URL',
+        'category' => 'media',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1267,6 +1324,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('media/list', [
         'label' => 'List Media',
         'description' => 'Get list of media items in library',
+        'category' => 'media',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1327,6 +1385,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('media/set-featured-image', [
         'label' => 'Set Featured Image',
         'description' => 'Set the featured image for a post',
+        'category' => 'media',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1361,6 +1420,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('media/get-item', [
         'label' => 'Get Media Item',
         'description' => 'Get detailed information about a specific media item',
+        'category' => 'media',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1411,6 +1471,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('media/update', [
         'label' => 'Update Media',
         'description' => 'Update media item metadata',
+        'category' => 'media',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1480,6 +1541,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('media/delete', [
         'label' => 'Delete Media',
         'description' => 'Delete a media item from library',
+        'category' => 'media',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1522,6 +1584,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('media/bulk-update-alt-text', [
         'label' => 'Bulk Update Alt Text',
         'description' => 'Update alt text for multiple images (SEO optimization)',
+        'category' => 'media',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1582,6 +1645,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('comments/list-recent', [
         'label' => 'List Recent Comments',
         'description' => 'Get recent comments with filtering',
+        'category' => 'comments',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1642,6 +1706,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('comments/create', [
         'label' => 'Create Comment',
         'description' => 'Add a new comment to a post',
+        'category' => 'comments',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1711,6 +1776,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('comments/update', [
         'label' => 'Update Comment',
         'description' => 'Update an existing comment',
+        'category' => 'comments',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1772,6 +1838,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('comments/delete', [
         'label' => 'Delete Comment',
         'description' => 'Delete a comment',
+        'category' => 'comments',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1814,6 +1881,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('comments/moderate', [
         'label' => 'Moderate Comment',
         'description' => 'Approve, spam, or trash a comment',
+        'category' => 'comments',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -1887,6 +1955,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('site/health-check', [
         'label' => 'Site Health Check',
         'description' => 'Run comprehensive site health diagnostics',
+        'category' => 'site',
         'input_schema' => [
             'type' => 'object',
             'properties' => []
@@ -1930,6 +1999,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('site/test-https', [
         'label' => 'Test HTTPS',
         'description' => 'Validate SSL/HTTPS configuration',
+        'category' => 'site',
         'input_schema' => [
             'type' => 'object',
             'properties' => []
@@ -1967,6 +2037,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('site/directory-sizes', [
         'label' => 'Get Directory Sizes',
         'description' => 'Get storage usage for WordPress directories',
+        'category' => 'site',
         'input_schema' => [
             'type' => 'object',
             'properties' => []
@@ -2008,6 +2079,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('site/get-info', [
         'label' => 'Get Site Info',
         'description' => 'Retrieve site information and settings',
+        'category' => 'site',
         'input_schema' => [
             'type' => 'object',
             'properties' => []
@@ -2046,6 +2118,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('site/list-plugins', [
         'label' => 'List Plugins',
         'description' => 'Get list of all installed plugins',
+        'category' => 'site',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -2095,6 +2168,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('users/list', [
         'label' => 'List Users',
         'description' => 'Get list of WordPress users',
+        'category' => 'user', // Use the 'user' category registered by WordPress core
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -2148,6 +2222,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('users/get-info', [
         'label' => 'Get User Info',
         'description' => 'Get detailed information about a specific user',
+        'category' => 'user', // Use the 'user' category registered by WordPress core
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -2190,6 +2265,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('menus/list-locations', [
         'label' => 'List Menu Locations',
         'description' => 'Get all registered menu locations and their assigned menus',
+        'category' => 'menus',
         'input_schema' => [
             'type' => 'object',
             'properties' => []
@@ -2225,6 +2301,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('menus/get-items', [
         'label' => 'Get Menu Items',
         'description' => 'Get all items in a specific menu',
+        'category' => 'menus',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -2270,6 +2347,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('theme/get-info', [
         'label' => 'Get Theme Info',
         'description' => 'Get information about the active theme',
+        'category' => 'theme',
         'input_schema' => [
             'type' => 'object',
             'properties' => []
@@ -2302,6 +2380,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('theme/list-available', [
         'label' => 'List Available Themes',
         'description' => 'Get list of all installed themes',
+        'category' => 'theme',
         'input_schema' => [
             'type' => 'object',
             'properties' => []
@@ -2334,6 +2413,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('options/get', [
         'label' => 'Get Option',
         'description' => 'Retrieve a WordPress option value',
+        'category' => 'options',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
@@ -2365,6 +2445,7 @@ add_action('wp_abilities_api_init', function() {
     wp_register_ability('options/update', [
         'label' => 'Update Option',
         'description' => 'Update a WordPress option value',
+        'category' => 'options',
         'input_schema' => [
             'type' => 'object',
             'properties' => [
